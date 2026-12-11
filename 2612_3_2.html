@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en" translate="no" class="notranslate">
+<head>
+  <meta charset="UTF-8">
+  <meta name="google" content="notranslate">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Integrative English Exam - 3rd Year - Model 2</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root { --primary: #0f766e; --danger: #dc2626; --bg: #f0fdfa; --card: #ffffff; }
+    * { box-sizing: border-box; user-select: none; }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); color: #1e293b; margin: 0; padding: 0; }
+    #lock-screen, #end-screen, #penalty-overlay, #blocked-screen {
+      position: fixed; inset: 0; background: #042f2e; color: white; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; z-index: 9999; text-align: center; padding: 2rem; overflow-y: auto;
+    }
+    #end-screen, #penalty-overlay, #blocked-screen { display: none; }
+    #penalty-overlay { background: rgba(153, 27, 27, 0.98); z-index: 10000; }
+    .btn {
+      background: #0d9488; color: white; border: none; padding: 14px 28px; font-size: 1.05rem;
+      border-radius: 8px; cursor: pointer; font-weight: bold; margin-top: 1rem; touch-action: manipulation;
+    }
+    .btn:hover { background: #0f766e; }
+    header {
+      position: sticky; top: 0; background: var(--primary); color: white; padding: 12px 24px;
+      display: flex; justify-content: space-between; align-items: center; z-index: 100; box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    .timer-box { font-size: 1.35rem; font-weight: bold; background: #042f2e; padding: 6px 14px; border-radius: 6px; font-family: monospace; }
+    .warning-badge { background: var(--danger); padding: 4px 10px; border-radius: 4px; font-size: 0.9rem; font-weight: bold; }
+    main { max-width: 920px; margin: 2rem auto; padding: 0 1rem 4rem; }
+    .card { background: var(--card); border-radius: 10px; padding: 1.5rem 2rem; margin-bottom: 1.5rem; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    h1, h2, h3 { color: var(--primary); margin-top: 0; }
+    .reading-box { background: #ccfbf1; border-left: 5px solid #0d9488; padding: 1.2rem; line-height: 1.7; font-size: 1.04rem; }
+    input[type="text"], select, textarea {
+      border: 1px solid #94a3b8; border-radius: 5px; padding: 6px 10px; font-size: 0.95rem; font-family: inherit; user-select: text;
+    }
+    input[type="text"] { width: 185px; }
+    .wide-input { width: 100% !important; margin-top: 6px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { border: 1px solid #cbd5e1; padding: 10px; text-align: left; }
+    th { background: #e2e8f0; }
+    .item { margin-bottom: 14px; line-height: 1.6; }
+    .student-info { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  </style>
+</head>
+<body class="notranslate">
+
+<div id="blocked-screen">
+  <h1>⛔ ATTEMPT ALREADY USED</h1>
+  <p style="max-width: 520px; color: #ccfbf1;">Only one attempt is permitted for this evaluation. Your session on this device has already been completed or locked.</p>
+</div>
+
+<div id="lock-screen">
+  <h1>Integrative English Evaluation — Model 2</h1>
+  <p>3rd Year Secondary School (CABA) | Time Limit: 60 Minutes | Single Attempt</p>
+  <p style="max-width: 580px; color: #ccfbf1;">
+    Fullscreen mode is mandatory. Leaving fullscreen, switching tabs, or minimizing the window will trigger an automatic penalty of <strong>-0.5 points</strong> per incident and will be logged in your final PDF report.
+  </p>
+  <button type="button" id="start-btn" class="btn">Start Evaluation (Fullscreen)</button>
+</div>
+
+<div id="penalty-overlay">
+  <h1>⚠️ FULLSCREEN / FOCUS VIOLATION (-0.5 PTS)</h1>
+  <p style="max-width: 520px; font-size: 1.1rem;">You left fullscreen mode or switched away from the exam window. This incident has been recorded with exact timestamps.</p>
+  <p>Total violations: <strong id="overlay-strikes">1</strong> (Penalty: -<strong id="overlay-penalty">0.5</strong> pts)</p>
+  <button type="button" id="resume-fs-btn" class="btn" style="background:#ffffff; color:#991b1b;">Return to Fullscreen to Continue</button>
+</div>
+
+<div id="end-screen">
+  <h1>Evaluation Completed</h1>
+  <p id="end-reason"></p>
+  <div id="summary-box" style="background:#115e59; padding:1.5rem; border-radius:8px; margin-top:1rem; max-width:620px;"></div>
+  <button type="button" id="redownload-btn" class="btn" style="background:#059669;">📥 Download PDF Report Again</button>
+</div>
+
+<header>
+  <div><strong>ENGLISH 3rd YEAR</strong> — Integrative Model 2</div>
+  <div class="warning-badge">Violations: <span id="strike-count">0</span> (-<span id="penalty-pts">0.0</span> pts)</div>
+  <div class="timer-box" id="timer">60:00</div>
+</header>
+
+<main id="exam-form">
+  <div class="card student-info">
+    <div><label><strong>Full Name (Surname, Name):</strong><br><input type="text" id="student-name" class="wide-input" placeholder="e.g. Paz, Julián"></label></div>
+    <div><label><strong>Class / Division:</strong><br><input type="text" id="student-course" class="wide-input" placeholder="e.g. 3° B"></label></div>
+  </div>
+
+  <!-- SECTION 1: READING -->
+  <div class="card">
+    <h2>Section 1: Reading Comprehension</h2>
+    <p><em>Read the text carefully and complete the tasks below.</em></p>
+    <div class="reading-box">
+      <p>Valentina Acosta is sixteen years old and comes from Rosario, though she has lived in Caballito, Buenos Aires, since 2021. She is a creative student journalist who loves photography and digital storytelling. Valentina prefers writing investigative articles to posting short videos because written stories are deeper and more informative than social media clips. In her spare time, she edits a neighbourhood newsletter and can speak French fluently.</p>
+      <p>Since starting her newsletter, Valentina has interviewed twelve local artists and has already published twenty editions. Last week, she covered a cultural festival in Plaza Irlanda, where hundreds of neighbours attended. According to her Literature teacher, Valentina is the most talented writer in her school and much more confident than she was in first year.</p>
+      <p>Next Saturday, Valentina and her classmates are visiting a national newspaper office in Monserrat—they already confirmed the guided tour. Look at the printer right now: the ink light is blinking! The printer is going to run out of ink soon, so Valentina promises she will buy a new cartridge today. As soon as the tour ends, she will write a special article for the school website.</p>
+    </div>
+
+    <h3>1A. True or False? Choose T or F and JUSTIFY your answers with evidence from the text.</h3>
+    <div class="item">
+      1. Valentina was born in Caballito, Buenos Aires. <select data-q="1A.1 (T/F)"><option value="">--</option><option>T</option><option>F</option></select><br>
+      Justification: <input type="text" class="wide-input" data-q="1A.1 Justification">
+    </div>
+    <div class="item">
+      2. Valentina has already published twenty editions of her newsletter. <select data-q="1A.2 (T/F)"><option value="">--</option><option>T</option><option>F</option></select><br>
+      Justification: <input type="text" class="wide-input" data-q="1A.2 Justification">
+    </div>
+    <div class="item">
+      3. Nobody in Valentina's school is more talented at writing than her. <select data-q="1A.3 (T/F)"><option value="">--</option><option>T</option><option>F</option></select><br>
+      Justification: <input type="text" class="wide-input" data-q="1A.3 Justification">
+    </div>
+  </div>
+
+  <!-- SECTION 2: INTRODUCTIONS -->
+  <div class="card">
+    <h2>Section 2: Personal Introductions (1st & 3rd Person Singular)</h2>
+    <p><strong>2A. Complete Valentina's introduction in the 1st Person Singular ("I") based on the text.</strong></p>
+    <div class="item">
+      Hello! My name (1) <input type="text" data-q="2A (1)"> Valentina Acosta and I (2) <input type="text" data-q="2A (2)"> sixteen years old. I come (3) <input type="text" data-q="2A (3)"> Rosario, but I (4) <input type="text" data-q="2A (4)"> in Caballito now. In my spare time, I (5) <input type="text" data-q="2A (5)"> a newsletter and I can (6) <input type="text" data-q="2A (6)"> French fluently!
+    </div>
+    <p><strong>2B. Write a short paragraph (55–65 words) introducing a friend or family member in the 3rd Person Singular (include: name, age, origin, residence, likes/preferences, hobbies, and abilities).</strong></p>
+    <textarea rows="4" class="wide-input" data-q="2B (3rd Person Paragraph)" placeholder="Write your paragraph here..."></textarea>
+  </div>
+
+  <!-- SECTION 3: VOCABULARY & WORD DERIVATIVES -->
+  <div class="card">
+    <h2>Section 3: Vocabulary & Word Derivatives</h2>
+    <p><strong>3A. Matching: Match the words from the text (1–5) with their definitions (A–E).</strong></p>
+    <table>
+      <tr><th>Word</th><th>Letter</th><th>Definition</th></tr>
+      <tr><td>1. Newsletter</td><td><input type="text" style="width:60px" data-q="3A.1"></td><td>A. Flashing on and off repeatedly.</td></tr>
+      <tr><td>2. Blinking</td><td><input type="text" style="width:60px" data-q="3A.2"></td><td>B. A container holding ink or toner for a printer.</td></tr>
+      <tr><td>3. Cartridge</td><td><input type="text" style="width:60px" data-q="3A.3"></td><td>C. A regular printed or digital report with news for a community.</td></tr>
+      <tr><td>4. Attend</td><td><input type="text" style="width:60px" data-q="3A.4"></td><td>D. Providing useful facts and knowledge.</td></tr>
+      <tr><td>5. Informative</td><td><input type="text" style="width:60px" data-q="3A.5"></td><td>E. To be present at an event or meeting.</td></tr>
+    </table>
+
+    <p style="margin-top:1.5rem;"><strong>3B. Word Families (Derivatives): Complete the chart and the sentences below.</strong></p>
+    <table>
+      <tr><th>Verb</th><th>Noun</th><th>Adjective</th></tr>
+      <tr><td>inform</td><td>information</td><td>(1) <input type="text" data-q="3B Chart (1)"></td></tr>
+      <tr><td>(2) <input type="text" data-q="3B Chart (2)"></td><td>publication / publisher</td><td>published</td></tr>
+      <tr><td>confide</td><td>(3) <input type="text" data-q="3B Chart (3)"></td><td>confident</td></tr>
+      <tr><td>create</td><td>creativity</td><td>(4) <input type="text" data-q="3B Chart (4)"></td></tr>
+    </table>
+    <div class="item" style="margin-top:1rem;">
+      a) Her investigative articles are always very <input type="text" data-q="3B (a)"> (INFORM).<br>
+      b) Speaking in public requires a lot of <input type="text" data-q="3B (b)"> (CONFIDE).<br>
+      c) Valentina is a <input type="text" data-q="3B (c)"> (CREATE) journalist who loves storytelling.
+    </div>
+  </div>
+
+  <!-- SECTION 4: INTEGRATIVE GRAMMAR -->
+  <div class="card">
+    <h2>Section 4: Integrative Grammar</h2>
+    <p><strong>4A. Verb Tenses (Present Simple, Past Simple, Present Perfect Simple, To Be): Fill in the gaps.</strong></p>
+    <div class="item">
+      1. Valentina <input type="text" data-q="4A.1"> (interview) twelve local artists since 2021.<br>
+      2. Last week, Plaza Irlanda <input type="text" data-q="4A.2 (a)"> (be) full because many neighbours <input type="text" data-q="4A.2 (b)"> (attend) the festival.<br>
+      3. <input type="text" data-q="4A.3 (a)"> you ever <input type="text" data-q="4A.3 (b)"> (visit) a newspaper office?<br>
+      4. She usually <input type="text" data-q="4A.4 (a)"> (edit) her articles at night, so she <input type="text" data-q="4A.4 (b)"> (not / watch) much TV.
+    </div>
+
+    <p><strong>4B. Future Forms, Time Clauses & Conditionals (Zero & First): Complete with the correct verb forms.</strong></p>
+    <div class="item">
+      1. Look at that blinking light! The printer <input type="text" data-q="4B.1"> (run) out of ink. <em>(evidence-based prediction)</em><br>
+      2. Valentina and her class <input type="text" data-q="4B.2"> (visit) the newspaper office next Saturday at 9 a.m. <em>(arrangement)</em><br>
+      3. "We need a photo for the cover!" — "Don't worry, I <input type="text" data-q="4B.3"> (take) one right now." <em>(spontaneous decision)</em><br>
+      4. If you <input type="text" data-q="4B.4 (a)"> (mix) blue and yellow, you <input type="text" data-q="4B.4 (b)"> (get) green. <em>(Zero Conditional)</em><br>
+      5. If Valentina <input type="text" data-q="4B.5 (a)"> (publish) the article tomorrow, students <input type="text" data-q="4B.5 (b)"> (read) it immediately. <em>(First Conditional)</em><br>
+      6. When the tour <input type="text" data-q="4B.6 (a)"> (finish), she <input type="text" data-q="4B.6 (b)"> (write) her report.
+    </div>
+
+    <p><strong>4C. Comparatives & Superlatives: Complete using the adjective in brackets.</strong></p>
+    <div class="item">
+      1. Written articles are <input type="text" data-q="4C.1"> (informative) short clips.<br>
+      2. Valentina is <input type="text" data-q="4C.2"> (talented) writer in her school.<br>
+      3. Online news isn't <input type="text" data-q="4C.3"> (expensive) printed magazines.
+    </div>
+
+    <p><strong>4D. Question Building & Word Order:</strong></p>
+    <div class="item">
+      1. Write the question for the underlined answer: <input type="text" class="wide-input" data-q="4D.1 (Question)"><br>
+      Answer: Valentina covered a cultural festival <u>last week</u>.<br>
+      2. Put in order: <code>soon / as / arrives / she / will / editor / the / greet / her / as / .</code><br>
+      <input type="text" class="wide-input" data-q="4D.2 (Order)">
+    </div>
+  </div>
+
+  <div style="text-align: center;">
+    <button type="button" id="finish-btn" class="btn" style="background:#059669;">Submit Evaluation & Generate PDF Report</button>
+  </div>
+</main>
+
+<script>
+  const EXAM_ID = "CABA_3RD_INTEGRATIVE_M2_V1";
+  let timeLeft = 60 * 60;
+  let strikes = 0;
+  let examActive = false;
+  let securityArmed = false;
+  let timerInterval;
+  let startDateObj = null;
+  let endDateObj = null;
+  let lastLeaveTime = null;
+  let incidentLog = [];
+  let generatedPdfDoc = null;
+  let pdfFilename = "Report_Model2.pdf";
+
+  if (localStorage.getItem(EXAM_ID) === "LOCKED") {
+    document.getElementById('lock-screen').style.display = 'none';
+    document.getElementById('blocked-screen').style.display = 'flex';
+  }
+
+  const ANSWER_KEY = {
+    "1A.1 (T/F)": { type: "auto", valid: ["f", "false"], display: "F" },
+    "1A.1 Justification": { type: "manual", pts: 1.0, display: "She comes from Rosario and has only lived in Caballito since 2021." },
+    "1A.2 (T/F)": { type: "auto", valid: ["t", "true"], display: "T" },
+    "1A.2 Justification": { type: "manual", pts: 1.0, display: "Since starting her newsletter, she has already published twenty editions." },
+    "1A.3 (T/F)": { type: "auto", valid: ["t", "true"], display: "T" },
+    "1A.3 Justification": { type: "manual", pts: 0.0, display: "According to her Literature teacher, she is the most talented writer in her school." },
+    "2A (1)": { type: "auto", valid: ["is", "'s"], display: "is" },
+    "2A (2)": { type: "auto", valid: ["am", "'m"], display: "am" },
+    "2A (3)": { type: "auto", valid: ["from"], display: "from" },
+    "2A (4)": { type: "auto", valid: ["live"], display: "live" },
+    "2A (5)": { type: "auto", valid: ["edit", "write"], display: "edit" },
+    "2A (6)": { type: "auto", valid: ["speak"], display: "speak" },
+    "2B (3rd Person Paragraph)": { type: "manual", pts: 1.0, display: "Check 3rd person -s (lives, likes, prefers, plays), is, can + inf., and all 7 personal details." },
+    "3A.1": { type: "auto", valid: ["c"], display: "C" },
+    "3A.2": { type: "auto", valid: ["a"], display: "A" },
+    "3A.3": { type: "auto", valid: ["b"], display: "B" },
+    "3A.4": { type: "auto", valid: ["e"], display: "E" },
+    "3A.5": { type: "auto", valid: ["d"], display: "D" },
+    "3B Chart (1)": { type: "auto", valid: ["informative"], display: "informative" },
+    "3B Chart (2)": { type: "auto", valid: ["publish"], display: "publish" },
+    "3B Chart (3)": { type: "auto", valid: ["confidence"], display: "confidence" },
+    "3B Chart (4)": { type: "auto", valid: ["creative"], display: "creative" },
+    "3B (a)": { type: "auto", valid: ["informative"], display: "informative" },
+    "3B (b)": { type: "auto", valid: ["confidence"], display: "confidence" },
+    "3B (c)": { type: "auto", valid: ["creative"], display: "creative" },
+    "4A.1": { type: "auto", valid: ["has interviewed", "'s interviewed"], display: "has interviewed" },
+    "4A.2 (a)": { type: "auto", valid: ["was"], display: "was" },
+    "4A.2 (b)": { type: "auto", valid: ["attended"], display: "attended" },
+    "4A.3 (a)": { type: "auto", valid: ["have"], display: "Have" },
+    "4A.3 (b)": { type: "auto", valid: ["visited"], display: "visited" },
+    "4A.4 (a)": { type: "auto", valid: ["edits"], display: "edits" },
+    "4A.4 (b)": { type: "auto", valid: ["doesn't watch", "does not watch"], display: "doesn't watch" },
+    "4B.1": { type: "auto", valid: ["is going to run", "'s going to run"], display: "is going to run" },
+    "4B.2": { type: "auto", valid: ["are visiting", "'re visiting"], display: "are visiting" },
+    "4B.3": { type: "auto", valid: ["will take", "'ll take"], display: "will take" },
+    "4B.4 (a)": { type: "auto", valid: ["mix"], display: "mix" },
+    "4B.4 (b)": { type: "auto", valid: ["get"], display: "get" },
+    "4B.5 (a)": { type: "auto", valid: ["publishes"], display: "publishes" },
+    "4B.5 (b)": { type: "auto", valid: ["will read", "'ll read"], display: "will read" },
+    "4B.6 (a)": { type: "auto", valid: ["finishes"], display: "finishes" },
+    "4B.6 (b)": { type: "auto", valid: ["will write", "'ll write"], display: "will write" },
+    "4C.1": { type: "auto", valid: ["more informative than"], display: "more informative than" },
+    "4C.2": { type: "auto", valid: ["the most talented"], display: "the most talented" },
+    "4C.3": { type: "auto", valid: ["as expensive as"], display: "as expensive as" },
+    "4D.1 (Question)": { type: "auto", valid: ["when did valentina cover a cultural festival", "when did she cover a cultural festival"], display: "When did Valentina cover a cultural festival?" },
+    "4D.2 (Order)": { type: "auto", valid: ["as soon as she arrives, the editor will greet her", "as soon as she arrives the editor will greet her", "the editor will greet her as soon as she arrives"], display: "As soon as she arrives, the editor will greet her." }
+  };
+
+  function normalizeText(str) {
+    return str.toLowerCase().replace(/[’‘]/g, "'").replace(/[.?!,;]+$/g, "").replace(/\s+/g, " ").trim();
+  }
+
+  function enterFullscreenSafe() {
+    try {
+      const elem = document.documentElement;
+      if (elem.requestFullscreen) {
+        const p = elem.requestFullscreen();
+        if (p && p.catch) p.catch(() => {});
+      } else if (elem.webkitRequestFullscreen) {
+        elem.webkitRequestFullscreen();
+      }
+    } catch (e) {}
+  }
+
+  function startExam() {
+    localStorage.setItem(EXAM_ID, "LOCKED");
+    startDateObj = new Date();
+    document.getElementById('lock-screen').style.display = 'none';
+    examActive = true;
+    timerInterval = setInterval(updateTimer, 1000);
+    enterFullscreenSafe();
+    setTimeout(() => { securityArmed = true; }, 1500);
+  }
+
+  document.getElementById('start-btn').addEventListener('click', startExam);
+  document.getElementById('resume-fs-btn').addEventListener('click', () => {
+    if (lastLeaveTime) {
+      const awaySec = Math.round((new Date() - lastLeaveTime) / 1000);
+      if (incidentLog.length > 0) incidentLog[incidentLog.length - 1] += ` (Away duration: ${awaySec}s)`;
+      lastLeaveTime = null;
+    }
+    enterFullscreenSafe();
+    document.getElementById('penalty-overlay').style.display = 'none';
+  });
+  document.getElementById('finish-btn').addEventListener('click', () => finishExam('Submitted by student'));
+  document.getElementById('redownload-btn').addEventListener('click', () => { if (generatedPdfDoc) generatedPdfDoc.save(pdfFilename); });
+
+  function updateTimer() {
+    if (!examActive) return;
+    timeLeft--;
+    const mins = Math.floor(timeLeft / 60).toString().padStart(2, '0');
+    const secs = (timeLeft % 60).toString().padStart(2, '0');
+    document.getElementById('timer').textContent = `${mins}:${secs}`;
+    if (timeLeft <= 300) document.getElementById('timer').style.color = '#f87171';
+    if (timeLeft <= 0) finishExam('Time limit (60 min) expired');
+  }
+
+  function registerViolation(reasonText) {
+    if (!examActive || !securityArmed) return;
+    if (document.getElementById('penalty-overlay').style.display === 'flex') return;
+    strikes++;
+    lastLeaveTime = new Date();
+    const timeStamp = lastLeaveTime.toLocaleTimeString('es-AR');
+    incidentLog.push(`#${strikes} [${timeStamp}] - ${reasonText}`);
+    document.getElementById('strike-count').textContent = strikes;
+    document.getElementById('penalty-pts').textContent = (strikes * 0.5).toFixed(1);
+    document.getElementById('overlay-strikes').textContent = strikes;
+    document.getElementById('overlay-penalty').textContent = (strikes * 0.5).toFixed(1);
+    document.getElementById('penalty-overlay').style.display = 'flex';
+  }
+
+  document.addEventListener('visibilitychange', () => { if (document.hidden) registerViolation("Tab switched / Window minimized"); });
+  window.addEventListener('blur', () => { registerViolation("Browser window lost focus / External app opened"); });
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) registerViolation("Exited fullscreen mode"); });
+
+  document.addEventListener('contextmenu', e => e.preventDefault());
+  document.addEventListener('copy', e => e.preventDefault());
+  document.addEventListener('paste', e => e.preventDefault());
+  document.addEventListener('keydown', e => {
+    if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && ['I','J','C'].includes(e.key.toUpperCase())) || (e.ctrlKey && ['U','C','V'].includes(e.key.toUpperCase()))) {
+      e.preventDefault();
+    }
+  });
+
+  function generatePDF(reason) {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: "mm", format: "a4" });
+    const name = document.getElementById('student-name').value.trim() || 'Unnamed_Student';
+    const course = document.getElementById('student-course').value.trim() || 'No_Class';
+    const cleanName = name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9]/g, "_");
+    pdfFilename = `Integrative_M2_${cleanName}.pdf`;
+
+    const elapsedSec = (60 * 60) - timeLeft;
+    const elMins = Math.floor(elapsedSec / 60);
+    const elSecs = elapsedSec % 60;
+
+    let autoCorrect = 0;
+    let autoTotal = 0;
+    let rows = [];
+
+    document.querySelectorAll('[data-q]').forEach(el => {
+      const qLabel = el.getAttribute('data-q');
+      const rawVal = el.value.trim();
+      const keyObj = ANSWER_KEY[qLabel];
+
+      if (keyObj && keyObj.type === "auto") {
+        autoTotal++;
+        if (!rawVal) {
+          rows.push({ status: "BLANK", text: `[${qLabel}] (Unanswered)  -->  [O] NOT ANSWERED | Correct: ${keyObj.display}` });
+        } else {
+          const isRight = keyObj.valid.some(v => normalizeText(v) === normalizeText(rawVal));
+          if (isRight) {
+            autoCorrect++;
+            rows.push({ status: "OK", text: `[${qLabel}] ${rawVal}  -->  [OK] CORRECT` });
+          } else {
+            rows.push({ status: "ERR", text: `[${qLabel}] ${rawVal}  -->  [X] INCORRECT | Correct: ${keyObj.display}` });
+          }
+        }
+      } else if (keyObj && keyObj.type === "manual") {
+        const valText = rawVal || "(Unanswered)";
+        rows.push({ status: "MAN", text: `[${qLabel}] ${valText}\n    --> TEACHER MANUAL REVIEW [ ___ / 1.0 pt ] | Suggested: ${keyObj.display}` });
+      }
+    });
+
+    const pct = autoTotal > 0 ? ((autoCorrect / autoTotal) * 100).toFixed(1) : "0.0";
+    const rawAutoScore = (autoCorrect / autoTotal) * 7.0;
+    const penaltyTotal = strikes * 0.5;
+    const netAutoScore = Math.max(0, rawAutoScore - penaltyTotal).toFixed(2);
+
+    let y = 15;
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(13);
+    doc.setTextColor(15, 118, 110);
+    doc.text("OFFICIAL INTEGRATIVE EXAM REPORT - 3rd YEAR (MODEL 2)", 14, y);
+    y += 7;
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9.5);
+    doc.setTextColor(30, 41, 59);
+    doc.text(`Student: ${name}   |   Class: ${course}`, 14, y); y += 5;
+    doc.text(`Start Time: ${startDateObj.toLocaleString('es-AR')}   |   End Time: ${endDateObj.toLocaleString('es-AR')}`, 14, y); y += 5;
+    doc.text(`Resolution Time: ${elMins} min ${elSecs} sec   |   Status: ${reason}`, 14, y); y += 7;
+
+    doc.setFillColor(240, 253, 250);
+    doc.rect(14, y, 182, 24, "F");
+    doc.setFont("helvetica", "bold");
+    doc.text(`Auto-graded Items: ${autoCorrect} / ${autoTotal} (${pct}%)  |  Raw Auto Score: ${rawAutoScore.toFixed(2)} / 7.00 pts`, 17, y + 6);
+    doc.setTextColor(185, 28, 28);
+    doc.text(`Security Violations: ${strikes} (-${penaltyTotal.toFixed(1)} pts)  |  Net Auto Score: ${netAutoScore} / 7.00 pts`, 17, y + 12);
+    doc.setTextColor(15, 23, 42);
+    doc.text(`Teacher Manual Section (3 items x 1 pt): [ ____ / 3.00 pts ]   ||   FINAL GRADE: [ ____ / 10.00 ]`, 17, y + 19);
+    y += 30;
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(10);
+    doc.setTextColor(185, 28, 28);
+    doc.text("SECURITY & FULLSCREEN ACTIVITY LOG:", 14, y); y += 5;
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8.5);
+    doc.setTextColor(51, 65, 85);
+    if (incidentLog.length === 0) {
+      doc.text("No fullscreen exits, tab switches, or external window activity detected.", 14, y); y += 6;
+    } else {
+      doc.text("Note: Browser privacy sandboxing logs window focus loss/exits without exposing external URLs.", 14, y); y += 4.5;
+      incidentLog.forEach(log => {
+        if (y > 278) { doc.addPage(); y = 15; }
+        doc.text(log, 16, y); y += 4.5;
+      });
+      y += 2;
+    }
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(10);
+    doc.setTextColor(15, 118, 110);
+    doc.text("DETAILED ANSWERS & AUTO-CORRECTION ([OK]=Correct | [X]=Incorrect | [O]=Unanswered):", 14, y); y += 6;
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8.5);
+
+    rows.forEach(r => {
+      if (r.status === "OK") doc.setTextColor(21, 128, 61);
+      else if (r.status === "ERR") doc.setTextColor(185, 28, 28);
+      else if (r.status === "BLANK") doc.setTextColor(100, 116, 139);
+      else doc.setTextColor(30, 41, 59);
+
+      const splitLines = doc.splitTextToSize(r.text, 180);
+      if (y + (splitLines.length * 4.2) > 282) { doc.addPage(); y = 15; }
+      doc.text(splitLines, 14, y);
+      y += splitLines.length * 4.2 + 1.2;
+    });
+
+    generatedPdfDoc = doc;
+    doc.save(pdfFilename);
+  }
+
+  function finishExam(reason) {
+    examActive = false;
+    securityArmed = false;
+    clearInterval(timerInterval);
+    endDateObj = new Date();
+    document.getElementById('penalty-overlay').style.display = 'none';
+    generatePDF(reason);
+
+    const name = document.getElementById('student-name').value || 'Unnamed';
+    const course = document.getElementById('student-course').value || 'No class';
+    document.querySelectorAll('input, select, textarea').forEach(el => el.disabled = true);
+    document.getElementById('end-reason').textContent = reason;
+    document.getElementById('summary-box').innerHTML = `
+      <p><strong>Student:</strong> ${name} | <strong>Class:</strong> ${course}</p>
+      <p><strong>Start:</strong> ${startDateObj.toLocaleTimeString('es-AR')} | <strong>End:</strong> ${endDateObj.toLocaleTimeString('es-AR')}</p>
+      <p><strong>Violations:</strong> ${strikes} (-${(strikes * 0.5).toFixed(1)} pts)</p>
+      <p style="color:#4ade80; font-weight:bold;">✅ PDF Report "${pdfFilename}" downloaded. Upload it to Google Classroom.</p>
+    `;
+    document.getElementById('end-screen').style.display = 'flex';
+  }
+</script>
+</body>
+</html>
