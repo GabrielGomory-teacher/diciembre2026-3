@@ -47,12 +47,26 @@
 
 <div id="blocked-screen">
   <h1>⛔ ATTEMPT ALREADY USED</h1>
-  <p style="max-width: 520px; color: #ccfbf1;">Only one attempt is permitted for this evaluation. Your session on this device has already been completed or locked.</p>
+  <p style="max-width: 520px; color: #cbd5e1;">Only one attempt is permitted for this evaluation. Your session on this device has already been completed or locked.</p>
+  
+  <div style="margin-top: 2rem; border-top: 1px solid #334155; padding-top: 1.5rem; width: 100%; max-width: 340px;">
+    <button type="button" id="teacher-unlock-btn" style="background: transparent; border: 1px solid #64748b; color: #94a3b8; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 0.85rem;">
+      🔑 Teacher Access (Reset Attempt)
+    </button>
+    <div id="teacher-login-box" style="display: none; margin-top: 1rem;">
+      <input type="password" id="teacher-pass" placeholder="Teacher password..." style="width: 100%; margin-bottom: 8px; padding: 8px; border-radius: 5px; border: none; color: #0f172a;">
+      <button type="button" id="confirm-unlock-btn" class="btn" style="width: 100%; margin-top: 0; padding: 10px; font-size: 0.95rem; background: #0284c7;">
+        Unlock Evaluation
+      </button>
+      <p id="teacher-error" style="color: #f87171; font-size: 0.85rem; margin-top: 6px; display: none;">Incorrect password.</p>
+    </div>
+  </div>
 </div>
 
+
 <div id="lock-screen">
-  <h1>Integrative English Evaluation — Model 2</h1>
-  <p>3rd Year Secondary School (CABA) | Time Limit: 60 Minutes | Single Attempt</p>
+  <h1>Integrative English Exam — Model 2</h1>
+  <p>3rd year | Time Limit: 60 Minutes | Single Attempt</p>
   <p style="max-width: 580px; color: #ccfbf1;">
     Fullscreen mode is mandatory. Leaving fullscreen, switching tabs, or minimizing the window will trigger an automatic penalty of <strong>-0.5 points</strong> per incident and will be logged in your final PDF report.
   </p>
@@ -209,6 +223,25 @@
     document.getElementById('lock-screen').style.display = 'none';
     document.getElementById('blocked-screen').style.display = 'flex';
   }
+  const TEACHER_PASSWORD = "Unlock1733"; // <-- Puedes cambiar esta contraseña por la que prefieras
+
+  document.getElementById('teacher-unlock-btn').addEventListener('click', () => {
+    document.getElementById('teacher-login-box').style.display = 'block';
+    document.getElementById('teacher-unlock-btn').style.display = 'none';
+  });
+
+  document.getElementById('confirm-unlock-btn').addEventListener('click', () => {
+    const passInput = document.getElementById('teacher-pass').value;
+    if (passInput === TEACHER_PASSWORD) {
+      localStorage.removeItem(EXAM_ID);
+      document.getElementById('blocked-screen').style.display = 'none';
+      document.getElementById('lock-screen').style.display = 'flex';
+      document.getElementById('teacher-pass').value = '';
+      document.getElementById('teacher-error').style.display = 'none';
+    } else {
+      document.getElementById('teacher-error').style.display = 'block';
+    }
+  });
 
   const ANSWER_KEY = {
     "1A.1 (T/F)": { type: "auto", valid: ["f", "false"], display: "F" },
